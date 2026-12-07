@@ -220,7 +220,7 @@ export function Dashboard({ data, dark, toggleTheme }: Props) {
           de octubre y septiembre) · Cifras tal como figuran en el archivo (kg y pesos COP) · MM = miles de millones.
         </p>
         <a href="./reporte.html" target="_blank" rel="noopener" className="chip">
-          📄 Ver informe de verificación
+          Ver informe de verificación
         </a>
       </footer>
     </div>
