@@ -3,206 +3,274 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Verificación del cierre — Noviembre 2026</title>
-<meta name="description" content="Verificación de consistencia del cierre de noviembre 2026: diferencia entre el detalle de productos y el total de kilos." />
+<title>Informe de verificación — Cierre noviembre 2026</title>
 <style>
-  :root{
-    --bg:#f4f6fb; --card:#ffffff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b;
-    --brand:#2563eb; --brand2:#8b5cf6; --pos:#10b981; --neg:#ef4444; --amber:#f59e0b;
-    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
+  *{box-sizing:border-box}
   body{
-    font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    color:var(--text); background:
-      radial-gradient(900px 420px at 85% -10%, rgba(139,92,246,.12), transparent 60%),
-      radial-gradient(800px 380px at -10% -5%, rgba(37,99,235,.12), transparent 55%),
-      var(--bg);
-    min-height:100vh; -webkit-font-smoothing:antialiased;
+    margin:0;
+    background:#fff;
+    color:#000;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:12pt;
+    line-height:1.5;
   }
-  .wrap{max-width:1000px;margin:0 auto;padding:32px 20px 56px;display:flex;flex-direction:column;gap:22px}
-  .hero{
-    position:relative;overflow:hidden;border-radius:20px;padding:28px;
-    background:linear-gradient(120deg,#1e3a8a 0%,#1d4ed8 45%,#4338ca 75%,#6d28d9 100%);
-    box-shadow:0 14px 40px -10px rgba(37,99,235,.5);color:#fff;
+  .page{
+    max-width:800px;
+    margin:0 auto;
+    padding:40px 48px 56px;
   }
-  .hero::after{content:"";position:absolute;inset:0;background-image:
-    linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
-    background-size:42px 42px;mask-image:radial-gradient(560px 240px at 70% 0%,#000,transparent);pointer-events:none}
-  .badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.08em;
-    padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28)}
-  .dot{width:7px;height:7px;border-radius:999px;background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.25)}
-  h1{font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.02em;margin:14px 0 6px}
-  .sub{color:rgba(255,255,255,.82);font-size:14px;line-height:1.5}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(15,23,42,.05)}
-  h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:14px}
-  h3{font-size:15px;margin:0 0 8px}
-  p{font-size:14px;line-height:1.65;color:#334155}
-  .grid{display:grid;gap:14px}
-  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
-  @media(max-width:860px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
-  .stat{border:1px solid var(--border);border-radius:14px;padding:16px;position:relative;overflow:hidden;background:#fff}
-  .stat::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c,#2563eb)}
-  .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
-  .stat .v{font-family:var(--mono);font-size:22px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
-  .stat .d{font-size:12px;color:var(--muted);margin-top:4px}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:right;padding:10px 8px;border-bottom:1px solid var(--border)}
-  th:first-child,td:first-child{text-align:left}
-  td{padding:9px 8px;border-bottom:1px solid #eef2f7;text-align:right;font-variant-numeric:tabular-nums}
-  td.num{font-family:var(--mono)}
-  tr.total td{border-top:2px solid var(--border);font-weight:800}
-  .diff{color:var(--neg);font-weight:700}
-  .zero{color:var(--muted)}
-  .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
-  .pill.ok{background:rgba(16,185,129,.12);color:#047857}
-  .pill.warn{background:rgba(245,158,11,.14);color:#b45309}
-  .note{border-left:3px solid var(--amber);background:rgba(245,158,11,.08);border-radius:0 12px 12px 0;padding:14px 16px;font-size:13.5px;line-height:1.6}
-  ul{margin:8px 0 0 18px;font-size:14px;line-height:1.7;color:#334155}
-  .q{background:#f8fafc;border:1px dashed var(--border);border-radius:14px;padding:18px}
-  .q p{font-size:14.5px}
-  footer{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;padding-top:8px}
-  .mono{font-family:var(--mono)}
-  @media print{body{background:#fff}.hero{box-shadow:none}.card{box-shadow:none;break-inside:avoid}}
+  header{
+    border-bottom:1.5px solid #000;
+    padding-bottom:12px;
+    margin-bottom:22px;
+  }
+  h1{
+    font-size:15pt;
+    margin:0 0 4px;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+  }
+  .sub{
+    font-size:10.5pt;
+    color:#333;
+    margin:0;
+  }
+  table.meta{
+    width:100%;
+    border-collapse:collapse;
+    font-size:10.5pt;
+    margin:16px 0 26px;
+  }
+  table.meta td{
+    padding:3px 6px 3px 0;
+    vertical-align:top;
+  }
+  table.meta td.lbl{
+    width:150px;
+    font-weight:bold;
+  }
+  h2{
+    font-size:12pt;
+    margin:26px 0 8px;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+  }
+  p{
+    margin:0 0 10px;
+    text-align:justify;
+  }
+  ul,ol{
+    margin:0 0 10px 20px;
+    padding:0;
+  }
+  li{
+    margin-bottom:5px;
+    text-align:justify;
+  }
+  table.data{
+    width:100%;
+    border-collapse:collapse;
+    font-size:10.5pt;
+    margin:10px 0 14px;
+  }
+  table.data th{
+    border:1px solid #000;
+    background:#efefef;
+    padding:6px 8px;
+    text-align:right;
+    font-weight:bold;
+  }
+  table.data th:first-child,
+  table.data td:first-child{
+    text-align:left;
+  }
+  table.data td{
+    border:1px solid #000;
+    padding:6px 8px;
+    text-align:right;
+  }
+  table.data tr.total td{
+    font-weight:bold;
+    background:#f7f7f7;
+  }
+  .nota{
+    border:1px solid #000;
+    padding:10px 12px;
+    font-size:10.5pt;
+    margin:12px 0;
+  }
+  .firma{
+    margin-top:48px;
+    font-size:10.5pt;
+  }
+  .firma .linea{
+    border-top:1px solid #000;
+    width:280px;
+    margin-bottom:6px;
+  }
+  .pie{
+    margin-top:28px;
+    border-top:1px solid #999;
+    padding-top:8px;
+    font-size:9pt;
+    color:#444;
+  }
+  @media print{
+    .page{padding:0;max-width:none}
+    @page{margin:20mm 18mm}
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="page">
 
-  <header class="hero">
-    <span class="badge"><span class="dot"></span>VERIFICACIÓN DE CONSISTENCIA</span>
-    <h1>Cierre de noviembre 2026</h1>
-    <p class="sub">
-      Revisión del archivo <span class="mono" style="color:#fff">CIERRE NOVIEMBRE 2026.xls</span> ·
-      Diferencia detectada entre el <strong>detalle de productos</strong> y el <strong>total de kilos del cierre</strong>
-    </p>
+  <header>
+    <h1>Informe de verificación de cierre</h1>
+    <p class="sub">Cierre de noviembre de 2026 — revisión de consistencia del archivo de origen</p>
   </header>
 
-  <!-- RESUMEN -->
-  <section class="card">
-    <h2>Resumen</h2>
-    <div class="grid g4">
-      <div class="stat" style="--c:#2563eb">
-        <div class="k">Detalle producto × cliente</div>
-        <div class="v">82.893,99</div>
-        <div class="d">kg · 140 líneas</div>
-      </div>
-      <div class="stat" style="--c:#8b5cf6">
-        <div class="k">«Como cerramos»</div>
-        <div class="v">86.192,00</div>
-        <div class="d">kg · total del mes</div>
-      </div>
-      <div class="stat" style="--c:#ef4444">
-        <div class="k">Diferencia</div>
-        <div class="v">+3.298,01</div>
-        <div class="d">kg · 3,98%</div>
-      </div>
-      <div class="stat" style="--c:#10b981">
-        <div class="k">Dinero (utilidad / valor)</div>
-        <div class="v">Cuadra</div>
-        <div class="d">coincide al centavo</div>
-      </div>
-    </div>
-    <p style="margin-top:16px">
-      El detalle y el total del cierre difieren en kilos, pero <strong>la utilidad y el valor neto coinciden exactamente</strong>
-      entre ambos bloques. Por eso la revisión apunta a la <strong>columna de cantidad del detalle</strong>, no a la facturación.
-    </p>
-  </section>
+  <table class="meta">
+    <tr><td class="lbl">Asunto:</td><td>Diferencia entre el detalle de productos y el total de kilos del cierre</td></tr>
+    <tr><td class="lbl">Archivo revisado:</td><td>CIERRE NOVIEMBRE 2026.xls</td></tr>
+    <tr><td class="lbl">Dirigido a:</td><td>Gerencia</td></tr>
+    <tr><td class="lbl">Elaborado por:</td><td>Julián Andrés Pardo</td></tr>
+    <tr><td class="lbl">Fecha:</td><td>7 de diciembre de 2026</td></tr>
+  </table>
 
-  <!-- DESAGREGADO -->
-  <section class="card">
-    <h2>Dónde se concentra la diferencia</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Tipo de cliente</th>
-          <th>Detalle (kg)</th>
-          <th>Hoja de Nichos (kg)</th>
-          <th>Diferencia (kg)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>HOGARES</strong></td><td class="num">21.685,9</td><td class="num">24.586,9</td><td class="num diff">+2.901,0</td></tr>
-        <tr><td>RESTAURANTES</td><td class="num">22.815,5</td><td class="num">23.187,5</td><td class="num diff">+371,9</td></tr>
-        <tr><td>TIENDAS</td><td class="num">15.265,6</td><td class="num">15.291,3</td><td class="num diff">+25,8</td></tr>
-        <tr><td>CARNICERÍAS</td><td class="num">22.496,8</td><td class="num">22.496,8</td><td class="num zero">0,0</td></tr>
-        <tr><td>EMPLEADOS</td><td class="num">621,7</td><td class="num">621,7</td><td class="num zero">0,0</td></tr>
-        <tr><td>OTROS CLIENTES PARTICULARES</td><td class="num">4,4</td><td class="num">4,4</td><td class="num zero">0,0</td></tr>
-        <tr><td>DESPERDICIOS</td><td class="num">4,1</td><td class="num">—</td><td class="num">−4,1</td></tr>
-        <tr class="total"><td>TOTAL</td><td class="num">82.894,0</td><td class="num">86.188,6</td><td class="num diff">+3.294,6</td></tr>
-      </tbody>
-    </table>
-    <p style="margin-top:14px;font-size:13px">
-      El 88% de la diferencia está en <strong>HOGARES</strong>. El resto se reparte entre restaurantes y tiendas.
-    </p>
-  </section>
+  <h2>1. Objeto</h2>
+  <p>
+    Informar el resultado de la revisión de consistencia realizada sobre el archivo de cierre del mes de
+    noviembre de 2026, con el fin de validar que las cifras de kilos del detalle de productos coincidan con el
+    total reportado en el cierre del mes.
+  </p>
 
-  <!-- QUE NO SE AFECTA -->
-  <section class="card">
-    <h2>Qué no se ve afectado</h2>
-    <ul>
-      <li><strong>Facturación:</strong> utilidad ($145.150.136,81) y valor neto ($936.028.911) cuadran exactamente entre detalle y cierre.</li>
-      <li><strong>Metas y cumplimientos:</strong> Presupuesto 1 (88.413 kg → 97,49%) y Presupuesto 2 (90.000 kg → 95,77%) son independientes del detalle.</li>
-      <li><strong>Canales:</strong> Terrazas y Comercializadora se alimentan de su propia hoja.</li>
-      <li><strong>Pesos:</strong> la hoja de pesos no interviene en esta comparación.</li>
-    </ul>
-  </section>
+  <h2>2. Alcance</h2>
+  <p>La revisión cubrió las siguientes hojas del archivo:</p>
+  <ul>
+    <li>CIERRE NOVIEMBRE: bloque «Como cerramos» y detalle producto × tipo de cliente (140 líneas).</li>
+    <li>VARIACION EN KILOS AÑO AÑO: meses, presupuesto, real y proyecciones.</li>
+    <li>VARIACION EN PESOS AÑO AÑO: meses y totales en pesos.</li>
+    <li>NICHOS DE MERCADO: kilos por tipo de cliente.</li>
+    <li>CANALES: Terrazas y Comercializadora 2022–2026.</li>
+  </ul>
+  <p>
+    Se compararon 1.243 celdas del archivo contra el reporte generado, sin transcripción manual de datos.
+    No se realizaron estimaciones ni ajustes sobre las cifras.
+  </p>
 
-  <!-- SUSTENTO -->
-  <section class="card">
-    <h2>Por qué se toma 86.192 kg como cifra respaldada</h2>
-    <p>
-      La cifra <span class="mono">86.192 kg</span> aparece en <strong>dos lugares del archivo</strong>: el bloque «Como cerramos»
-      de la hoja de cierre y el mes de noviembre de la hoja <em>Variación en kilos</em>. El detalle es el único bloque que no
-      concilia con ambos, por lo que la revisión se orienta a la exportación de ese detalle.
-    </p>
-    <div class="note" style="margin-top:14px">
-      <strong>Detalle menor:</strong> la fila «Total general» de la hoja de Nichos dice 86.192,658 kg, mientras la suma de sus
-      filas da 86.188,558 kg (+4,1 kg). Es un 0,005% y probablemente corresponde a redondeo.
-    </div>
-  </section>
+  <h2>3. Hallazgos</h2>
 
-  <!-- SOLICITUD -->
-  <section class="card">
-    <h2>Solicitud concreta</h2>
-    <div class="q">
-      <p style="margin-bottom:10px"><strong>¿El detalle de noviembre se exportó con algún filtro?</strong></p>
-      <p><strong>¿Es posible que algunas líneas de HOGARES hayan quedado sin cantidad registrada?</strong></p>
-    </div>
-    <p style="margin-top:14px">
-      Con la confirmación se ajusta el archivo de origen y los reportes se regeneran el mismo día.
-    </p>
-  </section>
+  <p><strong>3.1. Diferencia entre el detalle de productos y el total del cierre</strong></p>
+  <table class="data">
+    <tr>
+      <th>Concepto</th>
+      <th>Kilos</th>
+    </tr>
+    <tr><td>Suma del detalle producto × tipo de cliente (140 líneas)</td><td>82.893,99</td></tr>
+    <tr><td>Total «Como cerramos» del cierre del mes</td><td>86.192,00</td></tr>
+    <tr class="total"><td>Diferencia</td><td>3.298,01 (3,98%)</td></tr>
+  </table>
 
-  <!-- METODOLOGIA -->
-  <section class="card">
-    <h2>Metodología de la verificación</h2>
-    <div class="grid g2">
-      <div>
-        <h3>Qué se comparó</h3>
-        <ul>
-          <li>1.243 celdas del archivo contra el reporte, sin transcripción manual.</li>
-          <li>140 líneas de detalle (producto, tipo de cliente, kilos, valor, utilidad, margen).</li>
-          <li>Meses y totales de pesos y kilos; nichos y canales 2022–2026.</li>
-        </ul>
-      </div>
-      <div>
-        <h3>Resultado</h3>
-        <p style="font-size:14px">
-          <span class="pill ok">0 diferencias de transcripción</span><br /><br />
-          Las únicas diferencias son <strong>internas del archivo</strong>: detalle vs. total (3.298,01 kg) y fila de total de
-          nichos (4,1 kg).
-        </p>
-      </div>
-    </div>
-  </section>
+  <p><strong>3.2. Distribución de la diferencia por tipo de cliente</strong></p>
+  <table class="data">
+    <tr>
+      <th>Tipo de cliente</th>
+      <th>Detalle (kg)</th>
+      <th>Hoja de nichos (kg)</th>
+      <th>Diferencia (kg)</th>
+    </tr>
+    <tr><td>HOGARES</td><td>21.685,9</td><td>24.586,9</td><td>2.901,0</td></tr>
+    <tr><td>RESTAURANTES</td><td>22.815,5</td><td>23.187,5</td><td>371,9</td></tr>
+    <tr><td>TIENDAS</td><td>15.265,6</td><td>15.291,3</td><td>25,8</td></tr>
+    <tr><td>CARNICERÍAS</td><td>22.496,8</td><td>22.496,8</td><td>0,0</td></tr>
+    <tr><td>EMPLEADOS</td><td>621,7</td><td>621,7</td><td>0,0</td></tr>
+    <tr><td>OTROS CLIENTES PARTICULARES</td><td>4,4</td><td>4,4</td><td>0,0</td></tr>
+    <tr><td>DESPERDICIOS</td><td>4,1</td><td>—</td><td>−4,1</td></tr>
+    <tr class="total"><td>TOTAL</td><td>82.894,0</td><td>86.188,6</td><td>3.294,6</td></tr>
+  </table>
+  <p>
+    El 88% de la diferencia se concentra en el segmento HOGARES. Los demás segmentos presentan diferencias
+    menores o coinciden.
+  </p>
 
-  <footer>
-    Fuente: <span class="mono">CIERRE NOVIEMBRE 2026.xls</span> · Verificación: 1.243 celdas · Diciembre de 2026<br />
-    Reporte generado a partir de los datos del archivo, sin estimaciones ni ajustes manuales.
-  </footer>
+  <p><strong>3.3. Diferencia menor en el total de la hoja de nichos</strong></p>
+  <p>
+    La fila «Total general» de la hoja NICHOS DE MERCADO registra 86.192,658 kg, mientras que la suma de sus
+    propias filas arroja 86.188,558 kg, con una diferencia de 4,1 kg (0,005%), atribuible probablemente a
+    redondeo.
+  </p>
+
+  <p><strong>3.4. Observación sobre el mes de diciembre</strong></p>
+  <p>
+    En la hoja de kilos, el mes de diciembre registra 95.940 kg, valor idéntico al presupuesto del mismo mes,
+    por lo que se presume que corresponde a una proyección y no a un cierre real.
+  </p>
+
+  <h2>4. Análisis</h2>
+  <ul>
+    <li>
+      El componente económico de la información coincide exactamente entre ambos bloques: la utilidad
+      ($145.150.136,81) y el valor neto local ($936.028.911) del detalle suman lo mismo que el cierre del mes.
+      Por lo tanto, la diferencia no afecta la facturación ni el margen del período.
+    </li>
+    <li>
+      La cifra de 86.192 kg está respaldada por dos bloques del archivo: el total «Como cerramos» y el mes de
+      noviembre de la hoja de variación en kilos. El detalle de productos es el único bloque que no concilia
+      con ambos.
+    </li>
+    <li>
+      Las metas y los cumplimientos (Presupuesto 1: 88.413 kg, cumplimiento 97,49%; Presupuesto 2: 90.000 kg,
+      cumplimiento 95,77%) se calculan de forma independiente al detalle, por lo que no se ven modificados.
+    </li>
+    <li>
+      La revisión de las 140 líneas del detalle no evidenció errores de precio: el precio implícito por kilo
+      se mantiene en rangos coherentes (mediana de $13.300 por kilo). Tampoco se identificaron filas ni
+      columnas omitidas en la extracción.
+    </li>
+  </ul>
+
+  <h2>5. Conclusión</h2>
+  <p>
+    Se identifica una inconsistencia interna real en el archivo de cierre de noviembre de 2026: la columna de
+    cantidad del detalle de productos no concilia con el total de kilos del cierre del mes. La diferencia
+    asciende a 3.298,01 kg (3,98%) y se concentra en el segmento HOGARES, sin afectar las cifras económicas.
+    No es posible determinar desde el archivo cuál de los dos valores es el correcto, aunque la cifra de
+    86.192 kg se encuentra respaldada por dos bloques independientes.
+  </p>
+
+  <h2>6. Solicitud</h2>
+  <div class="nota">
+    <p style="margin:0 0 8px">Para cerrar la verificación se solicita confirmar:</p>
+    <ol style="margin:0 0 0 18px">
+      <li>¿El detalle de productos de noviembre se exportó con algún filtro aplicado?</li>
+      <li>¿Es posible que algunas líneas del segmento HOGARES hayan quedado sin cantidad registrada?</li>
+    </ol>
+  </div>
+  <p>
+    Con la confirmación correspondiente se ajusta el archivo de origen y se actualizan los reportes del mes.
+    Mientras tanto, el reporte publicado muestra ambas cifras tal como figuran en el archivo y señala la
+    diferencia de forma expresa.
+  </p>
+
+  <h2>7. Anexo — Metodología</h2>
+  <ul>
+    <li>Extracción de datos directamente de las celdas del archivo, sin digitación manual.</li>
+    <li>Comparación automática de 1.243 celdas entre el archivo y el reporte: 0 diferencias de transcripción.</li>
+    <li>Validación de sumas internas de cada hoja y de los totales contra las sumas de sus filas.</li>
+    <li>Revisión de precios implícitos por kilo para descartar errores de unidades en el detalle.</li>
+  </ul>
+
+  <div class="firma">
+    <div class="linea"></div>
+    Julián Andrés Pardo<br />
+    Análisis de información<br />
+    7 de diciembre de 2026
+  </div>
+
+  <div class="pie">
+    Documento elaborado a partir de la información contenida en el archivo CIERRE NOVIEMBRE 2026.xls.
+    Las cifras se presentan tal como figuran en el origen, sin estimaciones ni ajustes.
+  </div>
 
 </div>
 </body>
