@@ -16,6 +16,8 @@
 - Extractor con **mapeo dinámico de columnas** (tolera cambios de orden en la hoja de kilos).
 - KPIs: como cerramos 86.192 kg · Ppto 1 97,49% · Ppto 2 95,77% · A/A +9,67% · M/M +3,02% · valor neto $936.028.911.
 - `README.md`, `scripts/build_dataset.py`, `scripts/verify.py`, `ESTADO.md`.
+- **Informe de verificación** en `public/reporte.html` (formato de informe formal, imprimible) publicado en
+  `https://itachiganaxd350-cloud.github.io/hermes-dashboard-noviembre/reporte.html` y enlazado desde el pie del dashboard.
 
 ## Qué falta / próximos pasos
 - Nada pendiente de este mes.
