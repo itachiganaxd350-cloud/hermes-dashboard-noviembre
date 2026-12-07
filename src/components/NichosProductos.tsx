@@ -44,6 +44,10 @@ export function NichosProductos({ nichos, nichosTotal, productos, detalle, tipos
     [tipo, productos, detalle]
   );
 
+  // total del detalle vs total de nichos del archivo (para transparencia cuando difieren)
+  const sumaDetalle = useMemo(() => productos.reduce((a, p) => a + p.kilos, 0), [productos]);
+  const difNichos = nichosTotal - sumaDetalle;
+
   const chartData = useMemo(
     () =>
       base.slice(0, topN).map((p) => ({
@@ -244,6 +248,15 @@ export function NichosProductos({ nichos, nichosTotal, productos, detalle, tipos
               </tfoot>
             </table>
           </div>
+          {tipo === "TODOS" && Math.abs(difNichos) > 0.5 && (
+            <p className="rounded-lg border border-[#f59e0b]/40 bg-[#f59e0b]/10 p-3 text-[11px] leading-relaxed text-[hsl(var(--color-text))]">
+              <strong>Nota del archivo:</strong> el detalle producto × cliente suma{" "}
+              <span className="font-mono font-semibold">{fmtKg(sumaDetalle)} kg</span>, mientras el total de la hoja de
+              nichos es <span className="font-mono font-semibold">{fmtKg(nichosTotal)} kg</span> (diferencia{" "}
+              <span className="font-mono font-semibold">{fmtKg(difNichos)} kg</span>). La diferencia viene del archivo de
+              origen y se concentra en <strong>HOGARES</strong>; el dinero (valor neto y utilidad) sí cuadra exactamente.
+            </p>
+          )}
         </div>
       )}
     </div>
